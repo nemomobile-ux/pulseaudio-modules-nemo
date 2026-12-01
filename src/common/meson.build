@@ -79,6 +79,7 @@ pc_cdata.set('prefix', get_option('prefix'))
 pc_cdata.set('libdir', libdir)
 pc_cdata.set('libexecdir', get_option('libexecdir'))
 pc_cdata.set('PA_MAJORMINOR', pa_version_major_minor)
+pc_cdata.set('modlibexecdir', modlibexecdir)
 pc_cdata.set('PA_MODULE_VERSION', pa_version_module)
 
 configure_file(
