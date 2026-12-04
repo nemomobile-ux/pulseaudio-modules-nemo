@@ -5,17 +5,17 @@
 Name:       pulseaudio-modules-nemo
 
 Summary:    PulseAudio modules for Nemo
-Version:    %{pulsemajorminor}.30
+Version:    %{pulsemajorminor}.33
 Release:    1
-Group:      Multimedia/PulseAudio
 License:    LGPLv2+
-URL:        https://git.sailfishos.org/mer-core/pulseaudio-modules-nemo
+URL:        https://github.com/sailfishos/pulseaudio-modules-nemo
 Source0:    %{name}-%{version}.tar.gz
+BuildRequires:  libtool-ltdl-devel
+BuildRequires:  meson
 BuildRequires:  pkgconfig(alsa) >= 1.0.19
 BuildRequires:  pkgconfig(check)
 BuildRequires:  pkgconfig(dbus-1)
 BuildRequires:  pkgconfig(pulsecore) >= %{pulsemajorminor}
-BuildRequires:  libtool-ltdl-devel
 
 %description
 PulseAudio modules for Nemo.
@@ -98,7 +98,6 @@ This contains a modified version of the original stream-restore module in PulseA
 
 %package devel
 Summary:    Development files for modules.
-Group:      Development/Libraries
 Requires:   %{name}-common = %{version}-%{release}
 Requires:   pulseaudio >= %{pulseversion}
 
@@ -106,69 +105,45 @@ Requires:   pulseaudio >= %{pulseversion}
 This contains development files for nemo modules.
 
 %prep
-%setup -q -n %{name}-%{version}
-
+%autosetup -n %{name}-%{version}
 
 %build
 echo "%{moduleversion}" > .tarball-version
-%reconfigure --disable-static
-make %{?jobs:-j%jobs}
-
+%meson
+%meson_build
 
 %install
-rm -rf %{buildroot}
-%make_install
-
-install -d %{buildroot}/%{_prefix}/include/pulsecore/modules/meego
-install -m 644 src/common/include/meego/*.h %{buildroot}/%{_prefix}/include/pulsecore/modules/meego
-install -m 644 src/voice/module-voice-api.h %{buildroot}/%{_prefix}/include/pulsecore/modules/meego
-install -m 644 src/music/module-music-api.h %{buildroot}/%{_prefix}/include/pulsecore/modules/meego
-install -m 644 src/record/module-record-api.h %{buildroot}/%{_prefix}/include/pulsecore/modules/meego
-install -d %{buildroot}/%{_prefix}/include/pulsecore/modules/sailfishos
-install -m 644 src/common/include/sailfishos/*.h %{buildroot}/%{_prefix}/include/pulsecore/modules/sailfishos
-install -d %{buildroot}/%{_libdir}/pkgconfig
-install -m 644 src/common/*.pc %{buildroot}/%{_libdir}/pkgconfig
-
+%meson_install
 
 %files common
-%defattr(-,root,root,-)
-%{_libdir}/pulse-%{pulsemajorminor}/modules/libmeego-common.so
+%{_libdir}/pulse-*/modules/libmeego-common.so
 %license COPYING
 
 %files music
-%defattr(-,root,root,-)
-%{_libdir}/pulse-%{pulsemajorminor}/modules/module-meego-music.so
+%{_libdir}/pulse-*/modules/module-meego-music.so
 
 %files record
-%defattr(-,root,root,-)
-%{_libdir}/pulse-%{pulsemajorminor}/modules/module-meego-record.so
+%{_libdir}/pulse-*/modules/module-meego-record.so
 
 %files voice
-%defattr(-,root,root,-)
-%{_libdir}/pulse-%{pulsemajorminor}/modules/module-meego-voice.so
+%{_libdir}/pulse-*/modules/module-meego-voice.so
 
 %files mainvolume
-%defattr(-,root,root,-)
-%{_libdir}/pulse-%{pulsemajorminor}/modules/module-meego-mainvolume.so
+%{_libdir}/pulse-*/modules/module-meego-mainvolume.so
 
 %files parameters
-%defattr(-,root,root,-)
-%{_libdir}/pulse-%{pulsemajorminor}/modules/module-meego-parameters.so
+%{_libdir}/pulse-*/modules/module-meego-parameters.so
 
 %files sidetone
-%defattr(-,root,root,-)
-%{_libdir}/pulse-%{pulsemajorminor}/modules/module-meego-sidetone.so
+%{_libdir}/pulse-*/modules/module-meego-sidetone.so
 
 %files test
-%defattr(-,root,root,-)
-%{_libdir}/pulse-%{pulsemajorminor}/modules/module-meego-test.so
+%{_libdir}/pulse-*/modules/module-meego-test.so
 
 %files stream-restore
-%defattr(-,root,root,-)
-%{_libdir}/pulse-%{pulsemajorminor}/modules/module-stream-restore-nemo.so
+%{_libdir}/pulse-*/modules/module-stream-restore-nemo.so
 
 %files devel
-%defattr(-,root,root,-)
 %{_prefix}/include/pulsecore/modules/meego/*.h
 %{_prefix}/include/pulsecore/modules/sailfishos/*.h
 %{_libdir}/pkgconfig/*.pc
