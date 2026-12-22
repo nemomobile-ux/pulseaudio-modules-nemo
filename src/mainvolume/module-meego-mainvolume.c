@@ -277,7 +277,8 @@ static void update_emergency_call_state(struct mv_userdata *u, bool new_state) {
 
         steps = mv_active_steps(u);
 
-        pa_volume_proxy_get_volume(u->volume_proxy, CALL_STREAM, &vol);
+        if (!pa_volume_proxy_get_volume(u->volume_proxy, CALL_STREAM, &vol))
+            return;
 
         if (u->emergency_call_active)
             pa_cvolume_set(&vol, vol.channels, mv_step_value(steps, steps->n_steps - 1));
@@ -1342,9 +1343,11 @@ void mainvolume_set_current_step(DBusConnection *conn, DBusMessage *msg, DBusMes
 
     if (mv_set_step(u, set_step)) {
         stream = active_stream_type(u);
-        pa_volume_proxy_get_volume(u->volume_proxy, stream, &vol);
-        pa_cvolume_set(&vol, vol.channels, mv_current_step_value(u));
-        pa_volume_proxy_set_volume(u->volume_proxy, stream, &vol, false);
+        if (pa_volume_proxy_get_volume(u->volume_proxy, stream, &vol)) {
+            pa_cvolume_set(&vol, vol.channels, mv_current_step_value(u));
+            pa_volume_proxy_set_volume(u->volume_proxy, stream, &vol, false);
+        } else
+            pa_log_warn("No volume entry for %s, is module-stream-restore-nemo loaded?", stream);
     }
 
 done:
